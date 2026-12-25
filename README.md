@@ -8,7 +8,7 @@ glassy continuity across different websites.
 | SoundCloud | Glass panels, now-playing artwork glow that reacts to audio | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/soundcloud.user.js) |
 | YouTube | Glass menus and player controls, softened ambient mode | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/youtube.user.js) |
 
-Built for [Zen Browser](https://zen-browser.app). YouTube styling applies in dark theme.
+This was built for [Zen Browser](https://zen-browser.app). YouTube styling applies in dark theme.
 
 ## Install
 
@@ -26,7 +26,7 @@ open the Tampermonkey menu and choose **Check for userscript updates**.
 
 ## Discord
 
-[Join the Discord](https://discord.gg/ApvzkTBVM) to:
+Join the official [Discord](https://discord.gg/quCkBpXD39) to:
 
 - Get notified about updates
 - Request changes to specific elements
