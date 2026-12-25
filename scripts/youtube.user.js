@@ -105,8 +105,14 @@
       opacity: 1 !important;
       transition: background-color ${FADE_TIME} ease, backdrop-filter ${FADE_TIME} ease !important;
     }
-    html[data-yt-scrolled] ${BARS}:not(#_) {
+    html[data-yt-scrolled] #background.ytd-masthead:not(#_) {
       ${glass("rgba(14, 16, 20, 0.45)")}
+    }
+    ytd-feed-filter-chip-bar-renderer :is(#left-arrow-button, #right-arrow-button):not(#_) {
+      background: transparent !important;
+    }
+    ytd-feed-filter-chip-bar-renderer :is(#left-arrow, #right-arrow):not(#_)::after {
+      background: none !important;
     }
     #frosted-glass.ytd-app:not(#_) {
       background: transparent !important;
