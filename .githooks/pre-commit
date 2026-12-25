@@ -1,0 +1,11 @@
+#!/bin/sh
+# Bumps @version on committed userscripts so Tampermonkey picks up the update.
+version=$(date -u +%Y.%m.%d.%H%M)
+
+git diff --cached --name-only --diff-filter=ACMR -- '*.user.js' |
+while IFS= read -r file; do
+  sed "s|^\(// @version[[:space:]]*\).*|\1$version|" "$file" > "$file.tmp" || exit 1
+  cat "$file.tmp" > "$file"
+  rm "$file.tmp"
+  git add -- "$file"
+done

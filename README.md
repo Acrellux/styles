@@ -1,2 +1,47 @@
-# styles
-This repository holds my own styling scripts that establish a translucent, glassy continuity across different websites.
+# Styles
+
+This repository holds my own styling scripts that establish a translucent,
+glassy continuity across different websites.
+
+| Site | Features | Install |
+|---|---|---|
+| SoundCloud | Glass panels, now-playing artwork glow that reacts to audio | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/soundcloud.user.js) |
+| YouTube | Glass menus and player controls, softened ambient mode | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/youtube.user.js) |
+
+Built for [Zen Browser](https://zen-browser.app). YouTube styling applies in dark theme.
+
+## Install
+
+1. Add the [Tampermonkey](https://www.tampermonkey.net) extension to your browser.
+2. Click **Install** next to a script above.
+3. Confirm in the Tampermonkey tab that opens.
+4. Reload the site.
+
+For see-through backgrounds, window transparency must also be enabled in Zen.
+
+## Updates
+
+Tampermonkey updates installed scripts on its own schedule. To update now,
+open the Tampermonkey menu and choose **Check for userscript updates**.
+
+## Discord
+
+[Join the Discord](https://discord.gg/ApvzkTBVM) to:
+
+- Get notified about updates
+- Request changes to specific elements
+- Request styles for new websites
+
+## Requesting an element change
+
+1. Press `Alt+C` on the page.
+2. Hover over the element. Use the up and down arrows to adjust the selection.
+3. Press `X` to copy its details.
+4. Paste them in the Discord and describe the change you want.
+
+Press `Esc` to exit. The copied details can include text from the page, so
+remove anything personal before posting.
+
+## Privacy
+
+The scripts don't collect or send any data.
