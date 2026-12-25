@@ -1,7 +1,25 @@
-# Styles
+# styles
 
 This repository holds my own styling scripts that establish a translucent,
 glassy continuity across different websites.
+
+## Get everything at once
+
+[**Install styles**](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/styles.user.js),
+a hub script that lists every script here so you can install or update several
+in one pass.
+
+1. Install it, then open the Tampermonkey menu on any page and choose **Open styles**.
+2. Tick the scripts you want. Press `/` to search.
+3. Click **Install**. Confirm in the tab that opens, come back, and click **Next**.
+
+Tampermonkey asks you to confirm each script. The hub can't see what you already
+have installed: **Sent** means it opened the installer for that version.
+
+If an install link shows plain code instead of the installer, use **Copy URLs**
+and paste them one at a time into Tampermonkey's **Utilities → Import from URL**.
+
+## Isolated Scripts
 
 | Site | Features | Install |
 |---|---|---|
@@ -10,7 +28,7 @@ glassy continuity across different websites.
 | Google | Glass search bar, menus, and cards; hides the footer, location, AI promo, and feedback popup | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/google.user.js) |
 | GitHub | Glass cards, menus and sticky headers on repos, files, issues and profiles | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/github.user.js) |
 
-This was built for [Zen Browser](https://zen-browser.app). YouTube styling applies in dark theme.
+This was built for [Zen Browser](https://zen-browser.app). Most styling infers on dark theme.
 
 ## Install
 
@@ -46,4 +64,6 @@ remove anything personal before posting.
 
 ## Privacy
 
-The scripts don't collect or send any data.
+The scripts don't collect or send any data about you. The **styles** hub runs on
+every page so its menu entry is always available, and contacts GitHub only when
+you open or refresh it, to read the scripts in this repository.
