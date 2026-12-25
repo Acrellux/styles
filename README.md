@@ -7,6 +7,7 @@ glassy continuity across different websites.
 |---|---|---|
 | SoundCloud | Glass panels, now-playing artwork glow that reacts to audio | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/soundcloud.user.js) |
 | YouTube | Glass menus and player controls, softened ambient mode | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/youtube.user.js) |
+| Google | Glass search bar, menus, and cards; hides the footer, location, AI promo, and feedback popup | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/google.user.js) |
 
 This was built for [Zen Browser](https://zen-browser.app). YouTube styling applies in dark theme.
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SoundCloud Glass
 // @namespace    https://github.com/Acrellux/glass-styles
-// @version      2026.12.25.0236
+// @version      2026.12.25.0559
 // @description  Glass styling for SoundCloud with an audio-reactive artwork glow.
 // @author       Acrellux
 // @match        https://soundcloud.com/*
@@ -11,9 +11,9 @@
 // @grant        unsafeWindow
 // ==/UserScript==
 (function () {
-  'use strict';
+  "use strict";
 
-  const win = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+  const win = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
   const isTopFrame = win.self === win.top;
 
   const sharedPanelCSS = `
@@ -107,26 +107,28 @@
     }
   `;
 
-  const GLASS_TINT = 'rgba(14, 16, 20, 0.66)';
-  const GLASS_BLUR = '24px';
-  const PAGE_BLUR = '14px';
-  const FADE_TIME = '220ms';
+  const GLASS_TINT = "rgba(14, 16, 20, 0.66)";
+  const GLASS_BLUR = "24px";
+  const PAGE_BLUR = "14px";
+  const FADE_TIME = "220ms";
   const GLASS_SATURATE = 1.5;
-  const GLASS_RADIUS = '14px';
-  const GLASS_SHADOW = '0 18px 40px rgba(0, 0, 0, 0.32)';
-  const PLATE = 'rgba(255, 255, 255, 0.055)';
-  const PLATE_HOVER = 'rgba(255, 255, 255, 0.08)';
-  const PLATE_ACTIVE = 'rgba(255, 255, 255, 0.17)';
-  const PANEL_TINT = 'rgba(250, 250, 250, 0.08)';
+  const GLASS_RADIUS = "14px";
+  const GLASS_SHADOW = "0 18px 40px rgba(0, 0, 0, 0.32)";
+  const PLATE = "rgba(255, 255, 255, 0.055)";
+  const PLATE_HOVER = "rgba(255, 255, 255, 0.08)";
+  const PLATE_ACTIVE = "rgba(255, 255, 255, 0.17)";
+  const PANEL_TINT = "rgba(250, 250, 250, 0.08)";
   const PANEL_MIN_W = 80;
   const PANEL_MIN_H = 40;
 
-  const FLOAT = ':is(.modal__modal, .dropdownMenu, .MuiDialog-paper, .MuiPopover-paper, .MuiMenu-paper, .MuiAutocomplete-paper, [role="menu"])';
-  const CONTROLS = 'button, input, textarea, select, option, img, video, canvas, svg, [role="button"], [role="switch"], [role="slider"], [role="progressbar"], .sc-button';
+  const FLOAT =
+    ':is(.modal__modal, .dropdownMenu, .MuiDialog-paper, .MuiPopover-paper, .MuiMenu-paper, .MuiAutocomplete-paper, [role="menu"])';
+  const CONTROLS =
+    'button, input, textarea, select, option, img, video, canvas, svg, [role="button"], [role="switch"], [role="slider"], [role="progressbar"], .sc-button';
 
-  const SURFACE = 'data-sc-surface';
-  const MEASURE = 'data-sc-measure';
-  const FADE = 'data-sc-kill-fade';
+  const SURFACE = "data-sc-surface";
+  const MEASURE = "data-sc-measure";
+  const FADE = "data-sc-kill-fade";
 
   const staticOverrideCSS = `
     ${FLOAT}:not(#_) {
@@ -198,14 +200,17 @@
     }
   `;
 
-  const css = sharedPanelCSS + (isTopFrame ? topFrameOnlyCSS : iframeOnlyCSS) + staticOverrideCSS;
+  const css =
+    sharedPanelCSS +
+    (isTopFrame ? topFrameOnlyCSS : iframeOnlyCSS) +
+    staticOverrideCSS;
 
   let styleEl = null;
 
   function inject() {
     if (!styleEl) {
-      styleEl = document.createElement('style');
-      styleEl.id = 'sc-bg-strip-allframes';
+      styleEl = document.createElement("style");
+      styleEl.id = "sc-bg-strip-allframes";
       styleEl.textContent = css;
     }
     (document.head || document.documentElement).appendChild(styleEl);
@@ -220,7 +225,10 @@
   function darkGrayLevel(color) {
     const m = color.match(/^rgba?\(([^)]+)\)$/);
     if (!m) return null;
-    const [r, g, b, a = 1] = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+    const [r, g, b, a = 1] = m[1]
+      .split(/[\s,\/]+/)
+      .filter(Boolean)
+      .map(Number);
     if (a < 0.9) return null;
     if (Math.max(r, g, b) - Math.min(r, g, b) > 8) return null;
     const level = (r + g + b) / 3;
@@ -232,15 +240,17 @@
     if (level === null) return null;
     if (el.matches(CONTROLS)) return null;
     if (el.matches(FLOAT)) return null;
-    if (el.closest(FLOAT)) return 'clear';
-    if (level <= 19) return 'clear';
+    if (el.closest(FLOAT)) return "clear";
+    if (level <= 19) return "clear";
     const box = el.getBoundingClientRect();
-    return box.width >= PANEL_MIN_W && box.height >= PANEL_MIN_H ? 'panel' : null;
+    return box.width >= PANEL_MIN_W && box.height >= PANEL_MIN_H
+      ? "panel"
+      : null;
   }
 
   function nativeBackground(el, mark) {
     if (!mark) return getComputedStyle(el).backgroundColor;
-    el.setAttribute(MEASURE, '');
+    el.setAttribute(MEASURE, "");
     el.removeAttribute(SURFACE);
     const bg = getComputedStyle(el).backgroundColor;
     el.setAttribute(SURFACE, mark);
@@ -263,25 +273,32 @@
   function killFadeOverlay(el) {
     if (el.hasAttribute(FADE)) return;
     const cs = getComputedStyle(el);
-    if (cs.overflow !== 'hidden' && cs.overflowY !== 'hidden') return;
-    if (cs.maxHeight === 'none') return;
-    const after = getComputedStyle(el, '::after');
-    if (after.content === 'none' || after.position !== 'absolute') return;
+    if (cs.overflow !== "hidden" && cs.overflowY !== "hidden") return;
+    if (cs.maxHeight === "none") return;
+    const after = getComputedStyle(el, "::after");
+    if (after.content === "none" || after.position !== "absolute") return;
     const img = after.backgroundImage;
-    if (img.includes('linear-gradient') && TRANSPARENT_STOP_RE.test(img)) el.setAttribute(FADE, '1');
+    if (img.includes("linear-gradient") && TRANSPARENT_STOP_RE.test(img))
+      el.setAttribute(FADE, "1");
   }
 
-  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'NOSCRIPT']);
+  const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "LINK", "META", "NOSCRIPT"]);
 
   function processElement(el) {
-    if (!el || el.nodeType !== 1 || SKIP_TAGS.has(el.tagName) || el.closest('[data-sc-ui]')) return;
+    if (
+      !el ||
+      el.nodeType !== 1 ||
+      SKIP_TAGS.has(el.tagName) ||
+      el.closest("[data-sc-ui]")
+    )
+      return;
     fixBackground(el);
     killFadeOverlay(el);
   }
 
   function scanSubtree(root) {
     processElement(root);
-    root.querySelectorAll('*').forEach(processElement);
+    root.querySelectorAll("*").forEach(processElement);
   }
 
   const deep = new Set();
@@ -293,7 +310,8 @@
     scheduled = true;
     const run = () => {
       scheduled = false;
-      const d = [...deep], s = [...shallow];
+      const d = [...deep],
+        s = [...shallow];
       deep.clear();
       shallow.clear();
       d.forEach((n) => n.isConnected && scanSubtree(n));
@@ -314,16 +332,19 @@
     }
 
     scanSubtree(document.body);
-    window.addEventListener('load', () => scanSubtree(document.body), { once: true });
+    window.addEventListener("load", () => scanSubtree(document.body), {
+      once: true,
+    });
 
     new MutationObserver((mutations) => {
       for (const m of mutations) {
-        if (m.type === 'childList') {
+        if (m.type === "childList") {
           for (const node of m.addedNodes) {
             if (node.nodeType === 1) deep.add(node);
           }
-          for (let p = m.target, i = 0; p && i < 4; p = p.parentElement, i++) shallow.add(p);
-        } else if (m.attributeName === 'class') {
+          for (let p = m.target, i = 0; p && i < 4; p = p.parentElement, i++)
+            shallow.add(p);
+        } else if (m.attributeName === "class") {
           deep.add(m.target);
         } else {
           shallow.add(m.target);
@@ -334,49 +355,77 @@
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['class', 'style'],
+      attributeFilter: ["class", "style"],
     });
   }
 
   function recheckChain(target) {
-    for (let n = target, i = 0; n && n.nodeType === 1 && i < 8; n = n.parentElement, i++) {
-      if (!n.closest('[data-sc-ui]')) fixBackground(n);
+    for (
+      let n = target, i = 0;
+      n && n.nodeType === 1 && i < 8;
+      n = n.parentElement, i++
+    ) {
+      if (!n.closest("[data-sc-ui]")) fixBackground(n);
     }
   }
 
   function installHoverRecheck() {
     const onEvent = (e) => recheckChain(e.target);
-    document.addEventListener('pointerover', onEvent, { passive: true });
-    document.addEventListener('pointerout', onEvent, { passive: true });
-    document.addEventListener('transitionend', (e) => {
-      if (e.propertyName === 'background-color') recheckChain(e.target);
-    }, { passive: true });
+    document.addEventListener("pointerover", onEvent, { passive: true });
+    document.addEventListener("pointerout", onEvent, { passive: true });
+    document.addEventListener(
+      "transitionend",
+      (e) => {
+        if (e.propertyName === "background-color") recheckChain(e.target);
+      },
+      { passive: true },
+    );
   }
 
-  const picker = { on: false, x: 0, y: 0, stack: [], depth: 0, box: null, tag: null };
+  const picker = {
+    on: false,
+    x: 0,
+    y: 0,
+    stack: [],
+    depth: 0,
+    box: null,
+    tag: null,
+  };
 
   function uiNode(styles) {
-    const n = document.createElement('div');
-    n.setAttribute('data-sc-ui', '');
-    n.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none !important;display:none;' + styles;
+    const n = document.createElement("div");
+    n.setAttribute("data-sc-ui", "");
+    n.style.cssText =
+      "position:fixed;z-index:2147483647;pointer-events:none !important;display:none;" +
+      styles;
     document.documentElement.appendChild(n);
     return n;
   }
 
   function hitTest(x, y) {
-    const force = document.createElement('style');
-    force.textContent = '*, *::before, *::after { pointer-events: auto !important; }';
+    const force = document.createElement("style");
+    force.textContent =
+      "*, *::before, *::after { pointer-events: auto !important; }";
     document.documentElement.appendChild(force);
     const el = document.elementFromPoint(x, y);
     force.remove();
     const chain = [];
-    for (let n = el; n && n !== document.documentElement; n = n.parentElement) chain.push(n);
+    for (let n = el; n && n !== document.documentElement; n = n.parentElement)
+      chain.push(n);
     return chain;
   }
 
   const shortName = (el) => {
-    const cls = (el.getAttribute('class') || '').trim().split(/\s+/).filter(Boolean).slice(0, 3);
-    return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (cls.length ? '.' + cls.join('.') : '');
+    const cls = (el.getAttribute("class") || "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 3);
+    return (
+      el.tagName.toLowerCase() +
+      (el.id ? "#" + el.id : "") +
+      (cls.length ? "." + cls.join(".") : "")
+    );
   };
 
   function paint() {
@@ -384,15 +433,18 @@
     if (!el) return;
     const r = el.getBoundingClientRect();
     Object.assign(picker.box.style, {
-      display: 'block', left: r.left + 'px', top: r.top + 'px',
-      width: r.width + 'px', height: r.height + 'px',
+      display: "block",
+      left: r.left + "px",
+      top: r.top + "px",
+      width: r.width + "px",
+      height: r.height + "px",
     });
     const mark = el.getAttribute(SURFACE);
-    picker.tag.textContent = `${shortName(el)}  ${getComputedStyle(el).backgroundColor}${mark ? '  [' + mark + ']' : ''}`;
+    picker.tag.textContent = `${shortName(el)}  ${getComputedStyle(el).backgroundColor}${mark ? "  [" + mark + "]" : ""}`;
     Object.assign(picker.tag.style, {
-      display: 'block',
-      left: Math.max(4, r.left) + 'px',
-      top: Math.max(4, r.top - 24) + 'px',
+      display: "block",
+      left: Math.max(4, r.left) + "px",
+      top: Math.max(4, r.top - 24) + "px",
     });
   }
 
@@ -414,86 +466,117 @@
       size: `${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`,
       ...paintOf(getComputedStyle(el)),
       pointerEvents: getComputedStyle(el).pointerEvents,
-      inline: el.getAttribute('style'),
+      inline: el.getAttribute("style"),
     };
-    for (const pseudo of ['::before', '::after']) {
+    for (const pseudo of ["::before", "::after"]) {
       const cs = getComputedStyle(el, pseudo);
-      if (cs.content !== 'none') info[pseudo] = paintOf(cs);
+      if (cs.content !== "none") info[pseudo] = paintOf(cs);
     }
     return info;
   }
 
   function toast(text) {
-    const t = uiNode('left:50%;top:16px;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#111;color:#fff;font:12px/1.4 monospace;');
+    const t = uiNode(
+      "left:50%;top:16px;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#111;color:#fff;font:12px/1.4 monospace;",
+    );
     t.textContent = text;
-    t.style.display = 'block';
+    t.style.display = "block";
     setTimeout(() => t.remove(), 1800);
   }
 
   function capture() {
     const el = picker.stack[picker.depth];
-    if (!el) return toast('Move the mouse over something first');
+    if (!el) return toast("Move the mouse over something first");
     const report = {
       url: location.pathname,
-      frame: isTopFrame ? 'top' : 'iframe',
+      frame: isTopFrame ? "top" : "iframe",
       chain: picker.stack.slice(picker.depth, picker.depth + 8).map(describe),
       html: el.outerHTML.slice(0, 1500),
     };
     const text = JSON.stringify(report, null, 2);
     win.__picked = el;
-    console.log('[picker]', text);
-    const done = () => toast('Copied ' + shortName(el));
-    const failed = () => toast('Clipboard blocked, copy it from the console');
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, failed);
+    console.log("[picker]", text);
+    const done = () => toast("Copied " + shortName(el));
+    const failed = () => toast("Clipboard blocked, copy it from the console");
+    if (navigator.clipboard)
+      navigator.clipboard.writeText(text).then(done, failed);
     else failed();
   }
 
   function setPicker(on) {
     picker.on = on;
     if (on && !picker.box) {
-      picker.box = uiNode('border:2px solid #ff3b30;background:rgba(255,59,48,0.12);box-sizing:border-box;');
-      picker.tag = uiNode('padding:2px 6px;border-radius:4px;background:#111;color:#fff;font:11px/1.5 monospace;white-space:nowrap;');
+      picker.box = uiNode(
+        "border:2px solid #ff3b30;background:rgba(255,59,48,0.12);box-sizing:border-box;",
+      );
+      picker.tag = uiNode(
+        "padding:2px 6px;border-radius:4px;background:#111;color:#fff;font:11px/1.5 monospace;white-space:nowrap;",
+      );
     }
-    if (!on && picker.box) picker.box.style.display = picker.tag.style.display = 'none';
-    toast(on ? 'Picker ON: hover, Up/Down, X or click. Esc exits' : 'Picker OFF');
+    if (!on && picker.box)
+      picker.box.style.display = picker.tag.style.display = "none";
+    toast(
+      on ? "Picker ON: hover, Up/Down, X or click. Esc exits" : "Picker OFF",
+    );
   }
 
   function installPicker() {
-    window.addEventListener('mousemove', (e) => {
-      picker.x = e.clientX;
-      picker.y = e.clientY;
-      if (!picker.on) return;
-      picker.stack = hitTest(picker.x, picker.y);
-      picker.depth = 0;
-      paint();
-    }, true);
-
-    window.addEventListener('keydown', (e) => {
-      if (e.altKey && e.code === 'KeyC') {
-        e.preventDefault();
-        setPicker(!picker.on);
-        return;
-      }
-      if (!picker.on) return;
-      if (e.key === 'Escape') setPicker(false);
-      else if (e.key === 'ArrowUp') { picker.depth = Math.min(picker.depth + 1, picker.stack.length - 1); paint(); }
-      else if (e.key === 'ArrowDown') { picker.depth = Math.max(picker.depth - 1, 0); paint(); }
-      else if (e.code === 'KeyX') capture();
-      else return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    }, true);
-
-    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
-      window.addEventListener(type, (e) => {
+    window.addEventListener(
+      "mousemove",
+      (e) => {
+        picker.x = e.clientX;
+        picker.y = e.clientY;
         if (!picker.on) return;
+        picker.stack = hitTest(picker.x, picker.y);
+        picker.depth = 0;
+        paint();
+      },
+      true,
+    );
+
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.altKey && e.code === "KeyC") {
+          e.preventDefault();
+          setPicker(!picker.on);
+          return;
+        }
+        if (!picker.on) return;
+        if (e.key === "Escape") setPicker(false);
+        else if (e.key === "ArrowUp") {
+          picker.depth = Math.min(picker.depth + 1, picker.stack.length - 1);
+          paint();
+        } else if (e.key === "ArrowDown") {
+          picker.depth = Math.max(picker.depth - 1, 0);
+          paint();
+        } else if (e.code === "KeyX") capture();
+        else return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (type === 'click') capture();
-      }, true);
+      },
+      true,
+    );
+
+    for (const type of [
+      "pointerdown",
+      "mousedown",
+      "pointerup",
+      "mouseup",
+      "click",
+    ]) {
+      window.addEventListener(
+        type,
+        (e) => {
+          if (!picker.on) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (type === "click") capture();
+        },
+        true,
+      );
     }
   }
-
 
   const ART_FADE_DURATION_MS = 900;
   const ART_POLL_INTERVAL_MS = 1500;
@@ -540,14 +623,16 @@
       win.AudioNode.prototype.connect = function (destination, ...args) {
         const result = originalConnect.call(this, destination, ...args);
         if (destination === ctx.destination) {
-          try { originalConnect.call(this, tapAnalyser); } catch (e) {}
+          try {
+            originalConnect.call(this, tapAnalyser);
+          } catch (e) {}
         }
         return result;
       };
 
       analyser = tapAnalyser;
     } catch (err) {
-      console.warn('[SC glow] Failed to attach analyser:', err);
+      console.warn("[SC glow] Failed to attach analyser:", err);
     }
   }
 
@@ -567,26 +652,26 @@
   function syncArt() {
     if (fading) return;
     const art = document.querySelector(
-      '.playbackSoundBadge__avatar .image span.sc-artwork.image__full'
+      ".playbackSoundBadge__avatar .image span.sc-artwork.image__full",
     );
     if (!art) return;
     let bg = getComputedStyle(art).backgroundImage;
-    if (!bg || !bg.includes('sndcdn.com')) return;
-    bg = bg.replace(/-t\d+x\d+\.(jpg|png)/, '-t500x500.$1');
+    if (!bg || !bg.includes("sndcdn.com")) return;
+    bg = bg.replace(/-t\d+x\d+\.(jpg|png)/, "-t500x500.$1");
     if (bg === lastUrl) return;
     const isFirstLoad = lastUrl === null;
     lastUrl = bg;
     const root = document.documentElement;
     if (isFirstLoad) {
-      root.style.setProperty('--sc-now-playing-art', bg);
-      root.style.setProperty('--sc-glow-opacity', '0');
+      root.style.setProperty("--sc-now-playing-art", bg);
+      root.style.setProperty("--sc-glow-opacity", "0");
       return;
     }
     fading = true;
     audioReactiveEnabled = false;
-    root.style.setProperty('--sc-glow-opacity', '0');
+    root.style.setProperty("--sc-glow-opacity", "0");
     setTimeout(() => {
-      root.style.setProperty('--sc-now-playing-art', bg);
+      root.style.setProperty("--sc-now-playing-art", bg);
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           audioReactiveEnabled = true;
@@ -598,7 +683,11 @@
 
   function initArtSync() {
     const observer = new MutationObserver(syncArt);
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+    });
     syncArt();
     setInterval(syncArt, ART_POLL_INTERVAL_MS);
   }
@@ -617,7 +706,7 @@
     }
     return {
       rms: Math.sqrt(sumSquares / dataArray.length),
-      peak: peak
+      peak: peak,
     };
   }
 
@@ -656,17 +745,22 @@
     }
 
     if (audioReactiveEnabled && !fading) {
-      const isSilent = smoothedRms < SILENCE_FLOOR && peakEnvelope < SILENCE_FLOOR;
+      const isSilent =
+        smoothedRms < SILENCE_FLOOR && peakEnvelope < SILENCE_FLOOR;
 
       if (isSilent) {
-        root.style.setProperty('--sc-glow-opacity', '0');
+        root.style.setProperty("--sc-glow-opacity", "0");
       } else {
         const rmsShaped = mapToOpacity(smoothedRms, RMS_CEILING);
         const peakShaped = mapToOpacity(peakEnvelope, PEAK_CEILING);
-        const blended = rmsShaped * (1 - TRANSIENT_WEIGHT) + peakShaped * TRANSIENT_WEIGHT;
-        const target = BASE_GLOW_OPACITY * (GLOW_MIN_FLOOR + GLOW_MAX_MULTIPLIER * blended);
-        const safeTarget = Number.isFinite(target) ? Math.min(target, BASE_GLOW_OPACITY) : 0;
-        root.style.setProperty('--sc-glow-opacity', safeTarget.toFixed(3));
+        const blended =
+          rmsShaped * (1 - TRANSIENT_WEIGHT) + peakShaped * TRANSIENT_WEIGHT;
+        const target =
+          BASE_GLOW_OPACITY * (GLOW_MIN_FLOOR + GLOW_MAX_MULTIPLIER * blended);
+        const safeTarget = Number.isFinite(target)
+          ? Math.min(target, BASE_GLOW_OPACITY)
+          : 0;
+        root.style.setProperty("--sc-glow-opacity", safeTarget.toFixed(3));
       }
     }
 
@@ -674,8 +768,8 @@
   }
 
   function startNowPlaying() {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initArtSync);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initArtSync);
     } else {
       initArtSync();
     }
@@ -696,7 +790,10 @@
     boot();
   } else {
     new MutationObserver((_, obs) => {
-      if (document.head) { obs.disconnect(); boot(); }
+      if (document.head) {
+        obs.disconnect();
+        boot();
+      }
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
 })();
