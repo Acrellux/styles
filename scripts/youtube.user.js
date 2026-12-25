@@ -1,12 +1,12 @@
 // ==UserScript==
 // @name         YouTube Glass
-// @namespace    https://github.com/Acrellux/glass-styles
-// @version      2026.12.25.0236
+// @namespace    https://github.com/Acrellux/styles
+// @version      2026.12.25.0303
 // @description  Translucent glass styling for YouTube.
 // @author       Acrellux
 // @match        https://www.youtube.com/*
-// @updateURL    https://raw.githubusercontent.com/Acrellux/glass-styles/main/scripts/youtube.user.js
-// @downloadURL  https://raw.githubusercontent.com/Acrellux/glass-styles/main/scripts/youtube.user.js
+// @updateURL    https://raw.githubusercontent.com/Acrellux/styles/main/scripts/youtube.user.js
+// @downloadURL  https://raw.githubusercontent.com/Acrellux/styles/main/scripts/youtube.user.js
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
@@ -119,6 +119,8 @@
     }
 
     #tabs-divider.ytd-tabbed-page-header:not(#_) { display: none !important; }
+    tp-yt-app-header#header.ytd-tabbed-page-header:not(#_)::before { box-shadow: none !important; }
+    tp-yt-app-header#header.ytd-tabbed-page-header tp-yt-app-toolbar:not(#_) { box-shadow: none !important; }
 
     .ytSearchboxComponentInputBox:not(#_) { background-color: ${PLATE} !important; }
     yt-copy-link-renderer #bar:not(#_) { background-color: ${PLATE} !important; }
