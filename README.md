@@ -5,8 +5,8 @@ glassy continuity across different websites.
 
 ## Get everything at once
 
-[**Install styles**](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/styles.user.js),
-a hub script that lists every script here so you can install or update several
+[**Install the styles hub**](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/styles.user.js),
+a hub that lists every script here so you can install or update several
 in one pass.
 
 1. Install it, then open the Tampermonkey menu on any page and choose **Open styles**.
