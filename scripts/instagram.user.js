@@ -36,8 +36,9 @@
   const RAIL_TINT = "rgba(14, 16, 20, 0.6)";
   // The closed sidebar is 72px wide. Anything wider means it is opening.
   const RAIL_CLOSED_MAX = 73.5;
-  // Space left after the longest label in the open sidebar.
-  const RAIL_END_PAD = 28;
+  // Breathing room after the longest label, on top of Instagram's own padding.
+  const RAIL_END_PAD = 16;
+  const RAIL_LABEL = "data-ig-rail-label";
   const RAIL_GLASS = "data-ig-rail-glass";
   const RAIL_INNER = "data-ig-rail-inner";
 
@@ -144,7 +145,15 @@
       max-width: 100% !important;
       min-width: 0 !important;
     }
-    [${RAIL}] a span:not(#_) { white-space: nowrap !important; }
+    /* Sidebar labels are never shortened to "..." */
+    [${RAIL}] [${RAIL_LABEL}]:not(#_):not(#_) {
+      overflow: visible !important;
+      text-overflow: clip !important;
+      white-space: nowrap !important;
+      max-width: none !important;
+      flex-shrink: 0 !important;
+      -webkit-line-clamp: unset !important;
+    }
     [${RAIL_GLASS}]:not(#_)::before {
       content: "" !important;
       position: absolute !important;
@@ -337,23 +346,46 @@
 
   let lastFit = 0;
 
-  // Width needed to show the longest label, ignoring menus opened inside.
+  // Width needed to show every label whole, ignoring menus opened inside.
   function labelWidth(rail) {
-    const left = rail.getBoundingClientRect().left;
     const walker = document.createTreeWalker(rail, NodeFilter.SHOW_TEXT);
-    const range = document.createRange();
-    let right = 0;
+    const texts = [];
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       if (!n.nodeValue.trim()) continue;
       const menu = n.parentElement.closest(FLOAT);
       if (menu && menu !== rail && rail.contains(menu)) continue;
+      const item = n.parentElement.closest(
+        'a, button, [role="button"], [role="link"]',
+      );
+      if (!item || item === rail || !rail.contains(item)) continue;
+      // Unclip first, so what gets measured is the whole label.
+      for (let el = n.parentElement; el && el !== item; el = el.parentElement)
+        el.setAttribute(RAIL_LABEL, "");
+      texts.push(n);
+    }
+
+    const left = rail.getBoundingClientRect().left;
+    const range = document.createRange();
+    let needed = 0;
+    for (const n of texts) {
       range.selectNodeContents(n);
       const r = range.getBoundingClientRect();
       if (r.width < 8 || r.width > 320 || r.height < 8) continue;
-      right = Math.max(right, r.right);
+      // Everything Instagram pads on the right, between the label and the edge.
+      let inset = 0;
+      for (let el = n.parentElement; el && el !== rail; el = el.parentElement) {
+        const cs = getComputedStyle(el);
+        const margin = parseFloat(cs.marginRight) || 0;
+        inset +=
+          (parseFloat(cs.paddingRight) || 0) +
+          (parseFloat(cs.borderRightWidth) || 0) +
+          // Large margins are "auto" spacing that gives way when narrowed.
+          (margin > 0 && margin <= 24 ? margin : 0);
+      }
+      needed = Math.max(needed, r.left - left + r.width + inset);
     }
-    const width = Math.ceil(right - left + RAIL_END_PAD);
-    return right && width >= 120 && width <= 420 ? width : 0;
+    const width = Math.ceil(needed + RAIL_END_PAD);
+    return needed && width >= 120 && width <= 420 ? width : 0;
   }
 
   // Left edge of the nearest text or media beside the closed sidebar.
@@ -689,6 +721,13 @@
       // Observer callbacks run before the next paint, so new panels never
       // show up solid first. Anything over budget finishes when idle.
       if (roots.size || queue.size) drain(null);
+      // Labels can arrive after the sidebar has finished resizing.
+      const rails = new Set();
+      for (const m of mutations) {
+        const rail = m.target.closest(`[${RAIL}]`);
+        if (rail) rails.add(rail);
+      }
+      rails.forEach(syncRail);
       sweepSlides();
     }).observe(document.body, {
       childList: true,
@@ -709,6 +748,7 @@
       ) {
         // The sidebar layer can sit many levels above what the pointer hits.
         trackRail(n);
+        if (e.type === "transitionend" && n.hasAttribute(RAIL)) syncRail(n);
         if (i < 6) queue.add(n);
       }
       schedule();
