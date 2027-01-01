@@ -96,6 +96,7 @@
   const ICONS = {
     soundcloud: "M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4",
     youtube: "M8 5l11 7-11 7z",
+    "youtube-studio": "M4 20V10M10 20V4M16 20v-7M22 20H2",
     google: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",
     github: "M9 7l-5 5 5 5M15 7l5 5-5 5",
     search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",
