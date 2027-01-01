@@ -36,6 +36,10 @@
   const RAIL_TINT = "rgba(14, 16, 20, 0.6)";
   // The closed sidebar is 72px wide. Anything wider means it is opening.
   const RAIL_CLOSED_MAX = 73.5;
+  // Space left after the longest label in the open sidebar.
+  const RAIL_END_PAD = 28;
+  const RAIL_GLASS = "data-ig-rail-glass";
+  const RAIL_INNER = "data-ig-rail-inner";
 
   // Every override carries this, so setting the attribute reveals Instagram's own paint.
   const LIVE = `:not([${MEASURE}])`;
@@ -127,11 +131,21 @@
       background: transparent !important;
     }
 
-    /* Side navigation: one frosted strip, top to bottom, while it is open. No
-       fade, so it is there on the first frame of the expansion. It sits on
-       ::before so menus inside the strip are not trapped by the blur. */
-    [${RAIL}]:not(#_) { isolation: isolate; }
-    [${RAIL}]:not(#_)::before {
+    /* Side navigation, while open: only as wide as its longest label. It is
+       frosted only when it covers something else on the page, with no fade, so
+       the glass is there as soon as it expands. It sits on ::before so menus
+       inside the strip are not trapped by the blur. */
+    [${RAIL}]:not(#_):not(#_) {
+      max-width: var(--ig-rail-fit, none) !important;
+      min-width: 0 !important;
+      isolation: isolate;
+    }
+    [${RAIL}] [${RAIL_INNER}]:not(#_):not(#_) {
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+    [${RAIL}] a span:not(#_) { white-space: nowrap !important; }
+    [${RAIL_GLASS}]:not(#_)::before {
       content: "" !important;
       position: absolute !important;
       inset: 0 !important;
@@ -142,7 +156,7 @@
       -webkit-backdrop-filter: blur(${GLASS_BLUR}) saturate(${GLASS_SATURATE}) !important;
       box-shadow: inset -1px 0 0 ${LINE}, ${GLASS_SHADOW} !important;
     }
-    [${RAIL}] [${RAIL}]:not(#_)::before { display: none !important; }
+    [${RAIL}] [${RAIL_GLASS}]:not(#_)::before { display: none !important; }
 
     /* While measuring, colours change instantly but Instagram's movement keeps running */
     [${STILL}]:not(#_):not(#_):not(#_) {
@@ -321,9 +335,84 @@
     );
   }
 
+  let lastFit = 0;
+
+  // Width needed to show the longest label, ignoring menus opened inside.
+  function labelWidth(rail) {
+    const left = rail.getBoundingClientRect().left;
+    const walker = document.createTreeWalker(rail, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let right = 0;
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.nodeValue.trim()) continue;
+      const menu = n.parentElement.closest(FLOAT);
+      if (menu && menu !== rail && rail.contains(menu)) continue;
+      range.selectNodeContents(n);
+      const r = range.getBoundingClientRect();
+      if (r.width < 8 || r.width > 320 || r.height < 8) continue;
+      right = Math.max(right, r.right);
+    }
+    const width = Math.ceil(right - left + RAIL_END_PAD);
+    return right && width >= 120 && width <= 420 ? width : 0;
+  }
+
+  // Left edge of the nearest text or media beside the closed sidebar.
+  function contentLeft() {
+    let min = Infinity;
+    for (const n of document.body.querySelectorAll(
+      "img, video, canvas, svg, input, span, h1, h2, div[dir='auto']",
+    )) {
+      const media = /^(img|video|canvas|svg|input)$/i.test(n.tagName);
+      if (
+        !media &&
+        ![...n.childNodes].some((c) => c.nodeType === 3 && c.nodeValue.trim())
+      )
+        continue;
+      if (n.closest(`[${RAIL}], [${UI}]`)) continue;
+      const r = n.getBoundingClientRect();
+      if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > innerHeight)
+        continue;
+      if (r.left <= RAIL_CLOSED_MAX || r.left >= min) continue;
+      if (
+        n.checkVisibility &&
+        !n.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      )
+        continue;
+      min = r.left;
+    }
+    return min;
+  }
+
+  const contentEdge = new WeakMap();
+
   function syncRail(el) {
     const r = el.getBoundingClientRect();
-    el.toggleAttribute(RAIL, pinnedLeft(r) && r.width > RAIL_CLOSED_MAX);
+    const open = pinnedLeft(r) && r.width > RAIL_CLOSED_MAX;
+    el.toggleAttribute(RAIL, open);
+    if (!open) {
+      contentEdge.delete(el);
+      el.removeAttribute(RAIL_GLASS);
+      return;
+    }
+    // Wrappers with a fixed width of their own would otherwise spill past.
+    for (let n = el.firstElementChild, i = 0; n && i < 6; i++) {
+      if (n.getBoundingClientRect().height >= innerHeight * 0.8)
+        n.setAttribute(RAIL_INNER, "");
+      for (const child of n.children)
+        if (child.getBoundingClientRect().height >= innerHeight * 0.8)
+          child.setAttribute(RAIL_INNER, "");
+      n = n.firstElementChild;
+    }
+    const fit = labelWidth(el);
+    if (fit) {
+      lastFit = fit;
+      if (el.style.getPropertyValue("--ig-rail-fit") !== fit + "px")
+        el.style.setProperty("--ig-rail-fit", fit + "px");
+    }
+    if (!contentEdge.has(el)) contentEdge.set(el, contentLeft());
+    // Judge by the width it is heading for, so the answer does not change
+    // halfway through the expansion.
+    el.toggleAttribute(RAIL_GLASS, (lastFit || r.width) > contentEdge.get(el));
   }
 
   // Resize notifications arrive after layout and before paint, so the glass
@@ -732,6 +821,7 @@
       classes: [...el.classList].join(" "),
       mark: el.getAttribute(SURFACE),
       rail: el.hasAttribute(RAIL),
+      railGlass: el.hasAttribute(RAIL_GLASS),
       position: cs.position,
       size: `${Math.round(r.width)}x${Math.round(r.height)}`,
       at: `${Math.round(r.left)},${Math.round(r.top)}`,
