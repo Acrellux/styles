@@ -34,6 +34,8 @@
   const UI = "data-ig-ui";
   const RAIL = "data-ig-rail";
   const RAIL_TINT = "rgba(14, 16, 20, 0.6)";
+  // The closed sidebar is 72px wide. Anything wider means it is opening.
+  const RAIL_CLOSED_MAX = 73.5;
 
   // Every override carries this, so setting the attribute reveals Instagram's own paint.
   const LIVE = `:not([${MEASURE}])`;
@@ -125,8 +127,9 @@
       background: transparent !important;
     }
 
-    /* Side navigation: one frosted strip, top to bottom, only while hovered.
-       It sits on ::before so menus inside the strip are not trapped by the blur. */
+    /* Side navigation: one frosted strip, top to bottom, while it is open. No
+       fade, so it is there on the first frame of the expansion. It sits on
+       ::before so menus inside the strip are not trapped by the blur. */
     [${RAIL}]:not(#_) { isolation: isolate; }
     [${RAIL}]:not(#_)::before {
       content: "" !important;
@@ -138,10 +141,8 @@
       backdrop-filter: blur(${GLASS_BLUR}) saturate(${GLASS_SATURATE}) !important;
       -webkit-backdrop-filter: blur(${GLASS_BLUR}) saturate(${GLASS_SATURATE}) !important;
       box-shadow: inset -1px 0 0 ${LINE}, ${GLASS_SHADOW} !important;
-      opacity: 0;
-      transition: opacity ${FADE_MS}ms ease;
     }
-    [${RAIL}]:not(#_):hover::before { opacity: 1; }
+    [${RAIL}] [${RAIL}]:not(#_)::before { display: none !important; }
 
     /* While measuring, colours change instantly but Instagram's movement keeps running */
     [${STILL}]:not(#_):not(#_):not(#_) {
@@ -308,24 +309,47 @@
     return level >= 8 && level <= 70 ? level : null;
   }
 
-  // The open sidebar is its own layer pinned to the left edge, top to bottom.
-  // It is found by that shape, since its class names are hashed.
-  function checkRail(el) {
-    const r = el.getBoundingClientRect();
-    let rail =
-      r.width >= 150 &&
+  // The sidebar is a layer pinned to the left edge, top to bottom. It is found by
+  // that shape, since its class names are hashed, and watched from then on.
+  function pinnedLeft(r) {
+    return (
       r.width <= 420 &&
       r.left >= -8 &&
       r.left <= 8 &&
       r.top <= 8 &&
-      r.height >= innerHeight * 0.95;
-    if (rail) {
-      const position = getComputedStyle(el).position;
-      rail =
-        (position === "absolute" || position === "fixed") &&
-        !el.parentElement.closest(`[${RAIL}], ${FLOATING}`);
-    }
-    if (rail !== el.hasAttribute(RAIL)) el.toggleAttribute(RAIL, rail);
+      r.height >= innerHeight * 0.95
+    );
+  }
+
+  function syncRail(el) {
+    const r = el.getBoundingClientRect();
+    el.toggleAttribute(RAIL, pinnedLeft(r) && r.width > RAIL_CLOSED_MAX);
+  }
+
+  // Resize notifications arrive after layout and before paint, so the glass
+  // lands on the same frame as the first pixel of the expansion.
+  const railSizes = new ResizeObserver((entries) => {
+    for (const entry of entries) syncRail(entry.target);
+  });
+  const watched = new WeakSet();
+
+  function trackRail(el) {
+    if (watched.has(el)) return;
+    if (!pinnedLeft(el.getBoundingClientRect())) return;
+    const position = getComputedStyle(el).position;
+    if (position !== "absolute" && position !== "fixed") return;
+    if (el.closest(FLOATING)) return;
+    watched.add(el);
+    railSizes.observe(el, { box: "border-box" });
+    syncRail(el);
+  }
+
+  // A sidebar that is mounted on hover sits a few levels inside what was added.
+  function trackNewRails(node, depth) {
+    if (node.nodeType !== 1 || node.closest(IGNORE)) return;
+    trackRail(node);
+    if (depth < 4)
+      for (const child of node.children) trackNewRails(child, depth + 1);
   }
 
   // Full-height layers belonging to the strip stay empty behind its own glass.
@@ -424,7 +448,7 @@
     )
       return;
     if (el.closest(IGNORE)) return;
-    checkRail(el);
+    trackRail(el);
     const mark = el.getAttribute(SURFACE);
     el.setAttribute(STILL, "");
     el.setAttribute(MEASURE, "");
@@ -564,8 +588,12 @@
       for (const m of mutations) {
         if (m.type === "childList") {
           for (const node of m.addedNodes)
-            if (node.nodeType === 1) roots.add(node);
+            if (node.nodeType === 1) {
+              trackNewRails(node, 0);
+              roots.add(node);
+            }
         } else {
+          trackRail(m.target);
           queue.add(m.target);
         }
       }
@@ -591,7 +619,7 @@
         n = n.parentElement, i++
       ) {
         // The sidebar layer can sit many levels above what the pointer hits.
-        checkRail(n);
+        trackRail(n);
         if (i < 6) queue.add(n);
       }
       schedule();
