@@ -27,6 +27,7 @@ and paste them one at a time into Tampermonkey's **Utilities → Import from URL
 | YouTube | Glass menus and player controls, softened ambient mode | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/youtube.user.js) |
 | Google | Glass search bar, menus, and cards; hides the footer, location, AI promo, and feedback popup | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/google.user.js) |
 | GitHub | Glass cards, menus and sticky headers on repos, files, issues and profiles | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/github.user.js) |
+| Instagram | Glass cards, dialogs and bars on a see-through page | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/instagram.user.js) |
 
 This was built for [Zen Browser](https://zen-browser.app). Most styling infers on dark theme.
 
