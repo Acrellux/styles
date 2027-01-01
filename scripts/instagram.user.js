@@ -128,7 +128,6 @@
     /* Side navigation: one frosted strip, top to bottom, only while hovered.
        It sits on ::before so menus inside the strip are not trapped by the blur. */
     [${RAIL}]:not(#_) { isolation: isolate; }
-    [${RAIL}="static"]:not(#_) { position: relative !important; }
     [${RAIL}]:not(#_)::before {
       content: "" !important;
       position: absolute !important;
@@ -309,29 +308,24 @@
     return level >= 8 && level <= 70 ? level : null;
   }
 
-  // The strip is the closest full-height box around the Explore link.
-  function markRail() {
-    const found = new Set();
-    for (const link of document.querySelectorAll('a[href="/explore/"]')) {
-      for (
-        let n = link.parentElement;
-        n && n !== document.body;
-        n = n.parentElement
-      ) {
-        const r = n.getBoundingClientRect();
-        if (r.height < innerHeight * 0.9) continue;
-        if (r.width <= 420 && r.left <= 8) found.add(n);
-        break;
-      }
+  // The open sidebar is its own layer pinned to the left edge, top to bottom.
+  // It is found by that shape, since its class names are hashed.
+  function checkRail(el) {
+    const r = el.getBoundingClientRect();
+    let rail =
+      r.width >= 150 &&
+      r.width <= 420 &&
+      r.left >= -8 &&
+      r.left <= 8 &&
+      r.top <= 8 &&
+      r.height >= innerHeight * 0.95;
+    if (rail) {
+      const position = getComputedStyle(el).position;
+      rail =
+        (position === "absolute" || position === "fixed") &&
+        !el.parentElement.closest(`[${RAIL}], ${FLOATING}`);
     }
-    for (const el of document.querySelectorAll(`[${RAIL}]`))
-      if (!found.has(el)) el.removeAttribute(RAIL);
-    for (const el of found) {
-      if (el.hasAttribute(RAIL)) continue;
-      const isStatic = getComputedStyle(el).position === "static";
-      el.setAttribute(RAIL, isStatic ? "static" : "");
-      queue.add(el);
-    }
+    if (rail !== el.hasAttribute(RAIL)) el.toggleAttribute(RAIL, rail);
   }
 
   // Full-height layers belonging to the strip stay empty behind its own glass.
@@ -430,6 +424,7 @@
     )
       return;
     if (el.closest(IGNORE)) return;
+    checkRail(el);
     const mark = el.getAttribute(SURFACE);
     el.setAttribute(STILL, "");
     el.setAttribute(MEASURE, "");
@@ -467,7 +462,6 @@
   }
 
   function drain(deadline) {
-    markRail();
     for (const root of roots) {
       if (root.isConnected && !root.closest(IGNORE)) {
         queue.add(root);
@@ -590,16 +584,20 @@
       document.addEventListener(type, (e) => swapSlide(e.target), true);
 
     const recheck = (e) => {
+      let i = 0;
       for (
-        let n = e.target, i = 0;
-        n && n.nodeType === 1 && i < 6;
+        let n = e.target;
+        n && n.nodeType === 1 && n !== document.body;
         n = n.parentElement, i++
-      )
-        queue.add(n);
+      ) {
+        // The sidebar layer can sit many levels above what the pointer hits.
+        checkRail(n);
+        if (i < 6) queue.add(n);
+      }
       schedule();
     };
-    document.addEventListener("pointerover", recheck, { passive: true });
-    document.addEventListener("pointerout", recheck, { passive: true });
+    for (const type of ["pointerover", "pointerout", "transitionend"])
+      document.addEventListener(type, recheck, { passive: true });
 
     let resizeTimer = 0;
     window.addEventListener(
@@ -705,6 +703,7 @@
       role: el.getAttribute("role"),
       classes: [...el.classList].join(" "),
       mark: el.getAttribute(SURFACE),
+      rail: el.hasAttribute(RAIL),
       position: cs.position,
       size: `${Math.round(r.width)}x${Math.round(r.height)}`,
       at: `${Math.round(r.left)},${Math.round(r.top)}`,
