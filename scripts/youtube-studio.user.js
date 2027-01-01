@@ -33,7 +33,7 @@
   const PAGE_COVER_H = 0.7;
 
   const FLOAT =
-    ":is(tp-yt-paper-dialog:not(.yta-explore-dialog > *), tp-yt-iron-dropdown #contentWrapper > *, ytcp-multi-page-menu-renderer, .ytSearchboxComponentSuggestionsContainer)";
+    ":is(tp-yt-paper-dialog:not(.yta-explore-dialog > *), tp-yt-iron-dropdown #contentWrapper > *, ytcp-multi-page-menu-renderer, .ytSearchboxComponentSuggestionsContainer, ytcp-paper-tooltip-placeholder:is([type='custom-content'], [type='explanatory']) #tooltip)";
   const CONTROLS =
     'button, input, textarea, select, option, img, video, canvas, svg, [role="button"], [role="switch"], [role="slider"], [role="progressbar"], [role="checkbox"], [role="radio"]';
   const IGNORE =
@@ -83,7 +83,8 @@
       border-radius: ${GLASS_RADIUS} !important;
       box-shadow: ${GLASS_SHADOW} !important;
     }
-    ${FLOAT} ${FLOAT}:not(#_):not(#_) {
+    /* Nested floats stay empty; a tooltip keeps its glass even inside a dialog */
+    ${FLOAT} ${FLOAT}:not(#_):not(#tooltip) {
       background-color: transparent !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
@@ -120,9 +121,6 @@
       visibility: hidden !important;
     }
     .yta-explore-dialog { visibility: visible !important; }
-    yta-explore-dialog .popup-host-behavior-backdrop:not(#_) {
-      background-color: transparent !important;
-    }
     yta-explore-table-row:hover #row-container:not(#_):not(#_):not(#_) {
       background-color: ${PLATE} !important;
     }
@@ -130,6 +128,16 @@
 
     ytcp-searchbox input:not(#_), ytcp-omnisearch input:not(#_) {
       background-color: transparent !important;
+    }
+
+    /* Some dialogs (Settings, Advanced mode) bring their own 80% black backdrop */
+    .popup-host-behavior-backdrop:not(#_) {
+      background-color: transparent !important;
+    }
+    ytcp-settings-dialog .popup-host-behavior-backdrop:not(#_) {
+      backdrop-filter: blur(${PAGE_BLUR}) !important;
+      -webkit-backdrop-filter: blur(${PAGE_BLUR}) !important;
+      opacity: 1 !important;
     }
 
     /* Blur behind dialogs only, never behind menus or pickers (.inline) */
