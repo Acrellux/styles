@@ -32,6 +32,8 @@
   const STILL = "data-ig-still";
   const CORNERS = "data-ig-corners";
   const UI = "data-ig-ui";
+  const RAIL = "data-ig-rail";
+  const RAIL_TINT = "rgba(14, 16, 20, 0.6)";
 
   // Every override carries this, so setting the attribute reveals Instagram's own paint.
   const LIVE = `:not([${MEASURE}])`;
@@ -122,6 +124,25 @@
     label > ${FIELD}${LIVE}:not(#_):not(#_):not(#_) {
       background: transparent !important;
     }
+
+    /* Side navigation: one frosted strip, top to bottom, only while hovered.
+       It sits on ::before so menus inside the strip are not trapped by the blur. */
+    [${RAIL}]:not(#_) { isolation: isolate; }
+    [${RAIL}="static"]:not(#_) { position: relative !important; }
+    [${RAIL}]:not(#_)::before {
+      content: "" !important;
+      position: absolute !important;
+      inset: 0 !important;
+      z-index: -1 !important;
+      pointer-events: none !important;
+      background: ${RAIL_TINT} !important;
+      backdrop-filter: blur(${GLASS_BLUR}) saturate(${GLASS_SATURATE}) !important;
+      -webkit-backdrop-filter: blur(${GLASS_BLUR}) saturate(${GLASS_SATURATE}) !important;
+      box-shadow: inset -1px 0 0 ${LINE}, ${GLASS_SHADOW} !important;
+      opacity: 0;
+      transition: opacity ${FADE_MS}ms ease;
+    }
+    [${RAIL}]:not(#_):hover::before { opacity: 1; }
 
     /* While measuring, colours change instantly but Instagram's movement keeps running */
     [${STILL}]:not(#_):not(#_):not(#_) {
@@ -288,6 +309,41 @@
     return level >= 8 && level <= 70 ? level : null;
   }
 
+  // The strip is the closest full-height box around the Explore link.
+  function markRail() {
+    const found = new Set();
+    for (const link of document.querySelectorAll('a[href="/explore/"]')) {
+      for (
+        let n = link.parentElement;
+        n && n !== document.body;
+        n = n.parentElement
+      ) {
+        const r = n.getBoundingClientRect();
+        if (r.height < innerHeight * 0.9) continue;
+        if (r.width <= 420 && r.left <= 8) found.add(n);
+        break;
+      }
+    }
+    for (const el of document.querySelectorAll(`[${RAIL}]`))
+      if (!found.has(el)) el.removeAttribute(RAIL);
+    for (const el of found) {
+      if (el.hasAttribute(RAIL)) continue;
+      const isStatic = getComputedStyle(el).position === "static";
+      el.setAttribute(RAIL, isStatic ? "static" : "");
+      queue.add(el);
+    }
+  }
+
+  // Full-height layers belonging to the strip stay empty behind its own glass.
+  function isRailLayer(el, box) {
+    const rail = el.closest(`[${RAIL}]`);
+    return (
+      !!rail &&
+      box.height >= innerHeight * 0.8 &&
+      box.width <= rail.getBoundingClientRect().width + 4
+    );
+  }
+
   function isTallPanel(box) {
     return (
       box.width >= 280 &&
@@ -338,6 +394,7 @@
 
     const fullScreen =
       box.width >= innerWidth * 0.95 && box.height >= innerHeight * 0.95;
+    if (isRailLayer(el, box)) return "clear";
     // Flyouts such as Notifications: a narrow, full-height layer over the page.
     if (isTallPanel(box) && layerOf(el)) return "float";
 
@@ -410,6 +467,7 @@
   }
 
   function drain(deadline) {
+    markRail();
     for (const root of roots) {
       if (root.isConnected && !root.closest(IGNORE)) {
         queue.add(root);
@@ -450,6 +508,8 @@
           .getKeyframes()
           .some((k) => "transform" in k || "translate" in k || "left" in k),
     );
+    // The side strip's own expansion is left alone.
+    if (el.matches(`[${RAIL}]`) || el.querySelector(`[${RAIL}]`)) return;
     if (!slides.length || !isTallPanel(el.getBoundingClientRect())) return;
     for (const a of slides) {
       try {
