@@ -22,10 +22,14 @@
   const PLATE = "rgba(255, 255, 255, 0.055)";
   const DROPDOWN_TINT = "rgba(14, 16, 20, 0.82)";
   const LINE = "rgba(255, 255, 255, 0.11)";
-  const FADE_TIME = "220ms";
+  const FADE_MS = 220;
+  const FROST = "rgba(255, 255, 255, 0.09)";
+  const FROST_HOVER = "rgba(255, 255, 255, 0.15)";
+  const SOLID = "rgb(20, 23, 28)";
 
   const SURFACE = "data-ig-surface";
   const MEASURE = "data-ig-measure";
+  const STILL = "data-ig-still";
   const CORNERS = "data-ig-corners";
   const UI = "data-ig-ui";
 
@@ -34,6 +38,9 @@
   const FLOAT = ':is([role="dialog"], [role="menu"], [role="listbox"])';
   const IGNORE = `img, video, canvas, svg, iframe, [${UI}]`;
   const CONTROLS = "input, textarea, select, option";
+  const FLOATING = `[${SURFACE}="float"], [${SURFACE}="popover"]`;
+  const FIELD =
+    'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"])';
 
   const glass = (tint) => `
     background-color: ${tint} !important;
@@ -88,12 +95,38 @@
       ${glass(DROPDOWN_TINT)}
       box-shadow: ${GLASS_SHADOW}, inset 0 0 0 1px ${LINE} !important;
     }
+    /* Small panels anchored to a button are solid, so nothing reads through them */
+    [${SURFACE}="popover"]:not(#_):not(#_)${LIVE} {
+      background-color: ${SOLID} !important;
+      background-image: none !important;
+      box-shadow: ${GLASS_SHADOW}, inset 0 0 0 1px ${LINE} !important;
+    }
     [${CORNERS}]:not(#_):not(#_)${LIVE} {
       border-radius: ${GLASS_RADIUS} !important;
     }
 
-    [${SURFACE}] { transition: background-color ${FADE_TIME} ease; }
-    [${MEASURE}]:not(#_) { transition: none !important; }
+    /* Grey buttons and button-like links */
+    [${SURFACE}="frost"]:not(#_):not(#_)${LIVE} {
+      ${glass(FROST)}
+      box-shadow: inset 0 0 0 1px ${LINE} !important;
+    }
+    [${SURFACE}="frost"]:not(#_):not(#_)${LIVE}:hover {
+      background-color: ${FROST_HOVER} !important;
+    }
+
+    /* Search fields: the whole pill, icon included, is one surface */
+    label:has(> ${FIELD})${LIVE}:not(#_):not(#_):not(#_) {
+      ${glass(FROST)}
+      box-shadow: inset 0 0 0 1px ${LINE} !important;
+    }
+    label > ${FIELD}${LIVE}:not(#_):not(#_):not(#_) {
+      background: transparent !important;
+    }
+
+    /* While measuring, colours change instantly but Instagram's movement keeps running */
+    [${STILL}]:not(#_):not(#_):not(#_) {
+      transition-property: transform, translate, opacity, left, width, height !important;
+    }
   `;
 
   // ---- Stylesheet rewrite -------------------------------------------------
@@ -255,6 +288,32 @@
     return level >= 8 && level <= 70 ? level : null;
   }
 
+  function isTallPanel(box) {
+    return (
+      box.width >= 280 &&
+      box.width <= 720 &&
+      box.height >= innerHeight * 0.8 &&
+      box.left < innerWidth * 0.35
+    );
+  }
+
+  // The position of the nearest layer holding this element, ignoring layers
+  // that cover the whole page (modal scrims and app shells).
+  function layerOf(el) {
+    for (
+      let n = el, i = 0;
+      n && n !== document.body && i < 9;
+      n = n.parentElement, i++
+    ) {
+      const position = getComputedStyle(n).position;
+      if (position !== "absolute" && position !== "fixed") continue;
+      const r = n.getBoundingClientRect();
+      if (r.width >= innerWidth * 0.8) return null;
+      return position;
+    }
+    return null;
+  }
+
   function classify(el, cs) {
     const level = surfaceGrey(cs.backgroundColor);
     if (level === null) return null;
@@ -262,22 +321,34 @@
 
     const box = el.getBoundingClientRect();
     if (box.width < 24 || box.height < 16) return null;
-    if (el.matches('button, [role="button"]'))
-      return level <= 22 ? "clear" : "chip";
+    if (el.matches('a, button, [role="button"]')) {
+      if (level <= 22) return "clear";
+      const pill =
+        box.width >= 60 &&
+        box.height <= 60 &&
+        parseFloat(cs.borderTopLeftRadius) >= 6;
+      if (pill) return "frost";
+      if (!el.matches("a")) return "chip";
+    }
 
-    // Elements are visited parents first, so the outermost painted box gets the glass
-    // and everything painted inside it stays flat.
-    const inFloat = el.parentElement.closest(`[${SURFACE}="float"]`);
+    // Elements are visited parents first, so the outermost painted box gets the
+    // glass and everything painted inside it stays flat.
+    const inFloat = el.parentElement.closest(FLOATING);
     if (inFloat) return level <= 40 ? "clear" : "chip";
 
     const fullScreen =
       box.width >= innerWidth * 0.95 && box.height >= innerHeight * 0.95;
+    // Flyouts such as Notifications: a narrow, full-height layer over the page.
+    if (isTallPanel(box) && layerOf(el)) return "float";
+
     const overlay =
       el.closest(FLOAT) ||
       (cs.boxShadow !== "none" &&
         (cs.position === "absolute" || cs.position === "fixed"));
-    if (overlay && !fullScreen && box.width >= 120 && box.height >= 60)
-      return "float";
+    if (overlay && !fullScreen && box.width >= 120 && box.height >= 60) {
+      const layer = layerOf(el);
+      return layer === "absolute" ? "popover" : "float";
+    }
 
     const pinned = cs.position === "sticky" || cs.position === "fixed";
     if (
@@ -303,16 +374,25 @@
       return;
     if (el.closest(IGNORE)) return;
     const mark = el.getAttribute(SURFACE);
+    el.setAttribute(STILL, "");
     el.setAttribute(MEASURE, "");
     const cs = getComputedStyle(el);
     const next = classify(el, cs);
-    const square = next === "float" && parseFloat(cs.borderTopLeftRadius) === 0;
-    el.removeAttribute(MEASURE);
     // Only add corners: Instagram's own radii, including one-sided ones, are kept.
+    const square =
+      (next === "float" || next === "popover") &&
+      parseFloat(cs.borderTopLeftRadius) === 0 &&
+      el.getBoundingClientRect().height < innerHeight * 0.8;
+    el.removeAttribute(MEASURE);
+    if (next !== mark) {
+      if (next) el.setAttribute(SURFACE, next);
+      else el.removeAttribute(SURFACE);
+    }
     el.toggleAttribute(CORNERS, square);
-    if (next === mark) return;
-    if (next) el.setAttribute(SURFACE, next);
-    else el.removeAttribute(SURFACE);
+    // Settle the override while transitions are still off. Without this the
+    // element animates from Instagram's solid colour back to clear: a flicker.
+    void cs.backgroundColor;
+    el.removeAttribute(STILL);
   }
 
   const roots = new Set();
@@ -329,8 +409,7 @@
     idle(run);
   }
 
-  function run(deadline) {
-    scheduled = false;
+  function drain(deadline) {
     for (const root of roots) {
       if (root.isConnected && !root.closest(IGNORE)) {
         queue.add(root);
@@ -350,6 +429,53 @@
         break;
     }
     if (queue.size) schedule();
+  }
+
+  function run(deadline) {
+    scheduled = false;
+    drain(deadline);
+  }
+
+  // ---- Slide to fade ------------------------------------------------------
+  // Jump Instagram's slide to its end state, then fade in. Where the panel ends
+  // up is still Instagram's decision, so closing keeps working.
+
+  function swapSlide(el) {
+    if (!(el instanceof Element) || !el.getAnimations || !isDark()) return;
+    const slides = el.getAnimations().filter(
+      (a) =>
+        a.playState === "running" &&
+        a.effect &&
+        a.effect
+          .getKeyframes()
+          .some((k) => "transform" in k || "translate" in k || "left" in k),
+    );
+    if (!slides.length || !isTallPanel(el.getBoundingClientRect())) return;
+    for (const a of slides) {
+      try {
+        a.finish();
+      } catch {
+        return; // Endless animations cannot be finished.
+      }
+    }
+    if (el.getBoundingClientRect().right > innerWidth * 0.15)
+      el.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: FADE_MS,
+        easing: "ease",
+      });
+  }
+
+  let sweepPending = false;
+
+  // Catches script-started animations, which fire no CSS events.
+  function sweepSlides() {
+    if (sweepPending) return;
+    sweepPending = true;
+    requestAnimationFrame(() => {
+      sweepPending = false;
+      for (const a of document.getAnimations())
+        if (a.effect) swapSlide(a.effect.target);
+    });
   }
 
   function rescanAll() {
@@ -389,13 +515,19 @@
           queue.add(m.target);
         }
       }
-      if (roots.size || queue.size) schedule();
+      // Observer callbacks run before the next paint, so new panels never
+      // show up solid first. Anything over budget finishes when idle.
+      if (roots.size || queue.size) drain(null);
+      sweepSlides();
     }).observe(document.body, {
       childList: true,
       subtree: true,
       attributes: true,
       attributeFilter: ["class", "style"],
     });
+
+    for (const type of ["transitionrun", "animationstart"])
+      document.addEventListener(type, (e) => swapSlide(e.target), true);
 
     const recheck = (e) => {
       for (
@@ -498,6 +630,10 @@
       boxShadow: cs.boxShadow,
       backdropFilter: cs.backdropFilter || cs.webkitBackdropFilter,
       opacity: cs.opacity,
+      transform: cs.transform,
+      transition: cs.transition,
+      animationName: cs.animationName,
+      zIndex: cs.zIndex,
     };
   }
 
