@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Studio Glass
 // @namespace    https://github.com/Acrellux/styles
-// @version      2027.01.01.0000
+// @version      2027.01.02.1200
 // @description  Translucent glass styling for YouTube Studio.
 // @author       Acrellux
 // @match        https://studio.youtube.com/*
@@ -16,7 +16,7 @@
 
   // The live chat inside the control room is a www.youtube.com frame,
   // so YouTube Glass styles it. This script only handles Studio's own page.
-  const GLASS_TINT = "rgba(14, 16, 20, 0.3)";
+  const GLASS_TINT = "rgba(16, 16, 16, 0.3)";
   const GLASS_BLUR = "24px";
   const GLASS_SATURATE = 1.5;
   const GLASS_LIFT = 1.35; // brightens what shows through
@@ -26,9 +26,9 @@
   // drawn on top of the sharp content instead of replacing it, unless there is
   // something solid at the bottom of the stack.
   const BACKING_TINT = "rgb(28, 28, 28)";
-  const BAR_TINT = "rgba(14, 16, 20, 0.72)";
+  const BAR_TINT = "rgba(16, 16, 16, 0.72)";
   // Popups sit on already-dark cards, so they need a much thinner tint.
-  const POPUP_TINT = "rgba(14, 16, 20, 0.28)";
+  const POPUP_TINT = "rgba(16, 16, 16, 0.28)";
   const FADE_TIME = "220ms";
   const PLATE = "rgba(255, 255, 255, 0.055)";
   const PANEL_TINT = "rgba(250, 250, 250, 0.08)";
