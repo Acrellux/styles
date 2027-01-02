@@ -13,8 +13,8 @@ in one pass.
 2. Tick the scripts you want. Press `/` to search.
 3. Click **Install**. Confirm in the tab that opens, come back, and click **Next**.
 
-Tampermonkey asks you to confirm each script. The hub can't see what you already
-have installed: **Sent** means it opened the installer for that version.
+Tampermonkey asks you to confirm each script. The hub can't see what you have
+installed: **Sent** means it opened the installer for the file as it is now.
 
 If an install link shows plain code instead of the installer, use **Copy URLs**
 and paste them one at a time into Tampermonkey's **Utilities → Import from URL**.
@@ -43,8 +43,21 @@ For see-through backgrounds, window transparency must also be enabled in Zen.
 
 ## Updates
 
-Tampermonkey updates installed scripts on its own schedule. To update now,
-open the Tampermonkey menu and choose **Check for userscript updates**.
+With the hub installed, updates follow this repository. While you browse, it
+checks the latest commit at most every five minutes and shows a notice when a
+script you installed through it has changed, including the hub itself. It
+compares file contents, so a change is caught even if `@version` wasn't bumped.
+Click **Update**, then confirm in the Tampermonkey tab.
+
+Without the hub, Tampermonkey updates scripts on its own schedule.
+
+### Committing
+
+Enable the version bump once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
 
 ## Discord
 
@@ -67,5 +80,5 @@ remove anything personal before posting.
 ## Privacy
 
 The scripts don't collect or send any data about you. The **styles** hub runs on
-every page so its menu entry is always available, and contacts GitHub only when
-you open or refresh it, to read the scripts in this repository.
+every page, and contacts GitHub while you browse (at most every five minutes)
+and when you open or refresh it, only to read this repository.

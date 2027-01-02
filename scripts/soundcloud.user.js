@@ -1,12 +1,12 @@
 // ==UserScript==
 // @name         SoundCloud Glass
 // @namespace    https://github.com/Acrellux/glass-styles
-// @version      2026.12.25.0559
+// @version      2027.01.02.1900
 // @description  Glass styling for SoundCloud with an audio-reactive artwork glow.
 // @author       Acrellux
 // @match        https://soundcloud.com/*
-// @updateURL    https://raw.githubusercontent.com/Acrellux/glass-styles/main/scripts/soundcloud.user.js
-// @downloadURL  https://raw.githubusercontent.com/Acrellux/glass-styles/main/scripts/soundcloud.user.js
+// @updateURL    https://raw.githubusercontent.com/Acrellux/styles/main/scripts/soundcloud.user.js
+// @downloadURL  https://raw.githubusercontent.com/Acrellux/styles/main/scripts/soundcloud.user.js
 // @run-at       document-start
 // @grant        unsafeWindow
 // ==/UserScript==
