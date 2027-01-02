@@ -17,15 +17,15 @@
   // The live chat inside the control room is a www.youtube.com frame,
   // so YouTube Glass styles it. This script only handles Studio's own page.
   const GLASS_TINT = "rgba(14, 16, 20, 0.3)";
-  const GLASS_BLUR = "18px";
-  const GLASS_SATURATE = 1.8;
+  const GLASS_BLUR = "24px";
+  const GLASS_SATURATE = 1.5;
   const GLASS_LIFT = 1.35; // brightens what shows through
   const GLASS_RADIUS = "14px";
   const GLASS_SHADOW = "0 18px 40px rgba(0, 0, 0, 0.32)";
   // Sits behind the page, under each popup. A blur over a see-through window is
   // drawn on top of the sharp content instead of replacing it, unless there is
   // something solid at the bottom of the stack.
-  const BACKING_TINT = "rgb(28, 31, 40)";
+  const BACKING_TINT = "rgb(28, 28, 28)";
   const BAR_TINT = "rgba(14, 16, 20, 0.72)";
   // Popups sit on already-dark cards, so they need a much thinner tint.
   const POPUP_TINT = "rgba(14, 16, 20, 0.28)";
