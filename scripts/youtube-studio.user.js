@@ -16,11 +16,15 @@
 
   // The live chat inside the control room is a www.youtube.com frame,
   // so YouTube Glass styles it. This script only handles Studio's own page.
-  const GLASS_TINT = "rgba(14, 16, 20, 0.66)";
-  const GLASS_BLUR = "24px";
+  const GLASS_TINT = "rgba(14, 16, 20, 0.5)";
+  const GLASS_BLUR = "40px";
   const GLASS_SATURATE = 1.5;
   const GLASS_RADIUS = "14px";
   const GLASS_SHADOW = "0 18px 40px rgba(0, 0, 0, 0.32)";
+  // Sits behind the page, under each popup. A blur over a see-through window is
+  // drawn on top of the sharp content instead of replacing it, unless there is
+  // something solid at the bottom of the stack.
+  const BACKING_TINT = "rgb(22, 24, 31)";
   const BAR_TINT = "rgba(14, 16, 20, 0.72)";
   // Popups sit on already-dark cards, so they need a much thinner tint.
   const POPUP_TINT = "rgba(14, 16, 20, 0.38)";
@@ -60,6 +64,12 @@
   const PIN = `:is(.floating-column, .sticky-column.dimension-column, [${SURFACE}="pin"])`;
 
   const css = `
+    [data-yts-ui="backing"] {
+      position: fixed;
+      z-index: -1;
+      pointer-events: none;
+      background: ${BACKING_TINT};
+    }
     html:not(#_):not(#_) { background: transparent !important; }
     ${PAGE}:not(#_):not(#_),
     [${SURFACE}="clear"]:not(#_):not(#_) {
@@ -266,12 +276,66 @@
       }
       roots.forEach(fixTree);
       syncScroll();
+      syncBackings();
     }).observe(document.body, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["class", "style", "hidden"],
+      attributeFilter: ["class", "style", "hidden", "aria-hidden"],
     });
+  }
+
+  const backings = new Map();
+  let backingFrame = 0;
+
+  // Product of the element's own and inherited opacity, so a plate fades with
+  // its popup. Zero means the popup is not on screen.
+  function shownOpacity(el) {
+    if (getComputedStyle(el).visibility === "hidden") return 0;
+    let opacity = 1;
+    for (let node = el; node && node !== document.body; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === "none") return 0;
+      opacity *= Number(style.opacity);
+    }
+    return opacity;
+  }
+
+  // Runs every frame only while a popup is showing, to follow its animation.
+  function syncBackings() {
+    cancelAnimationFrame(backingFrame);
+    const live = new Set();
+    if (document.documentElement.hasAttribute("dark")) {
+      for (const el of document.querySelectorAll(FLOAT)) {
+        if (el.parentElement.closest(FLOAT) && el.id !== "tooltip") continue;
+        const box = el.getBoundingClientRect();
+        if (!box.width || !box.height) continue;
+        const opacity = shownOpacity(el);
+        if (!opacity) continue;
+        let plate = backings.get(el);
+        if (!plate) {
+          plate = document.createElement("div");
+          plate.setAttribute("data-yts-ui", "backing");
+          backings.set(el, plate);
+          document.documentElement.appendChild(plate);
+        }
+        Object.assign(plate.style, {
+          left: `${box.left}px`,
+          top: `${box.top}px`,
+          width: `${box.width}px`,
+          height: `${box.height}px`,
+          borderRadius: getComputedStyle(el).borderRadius,
+          opacity: String(opacity),
+        });
+        live.add(el);
+      }
+    }
+    for (const [el, plate] of backings) {
+      if (live.has(el)) continue;
+      plate.remove();
+      backings.delete(el);
+    }
+    if (live.size) backingFrame = requestAnimationFrame(syncBackings);
   }
 
   let scroller = null;
