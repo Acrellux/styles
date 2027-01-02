@@ -22,7 +22,8 @@
   const GLASS_RADIUS = "14px";
   const GLASS_SHADOW = "0 18px 40px rgba(0, 0, 0, 0.32)";
   const BAR_TINT = "rgba(14, 16, 20, 0.72)";
-  const PAGE_BLUR = "14px";
+  // Popups sit on already-dark cards, so they need a much thinner tint.
+  const POPUP_TINT = "rgba(14, 16, 20, 0.38)";
   const FADE_TIME = "220ms";
   const PLATE = "rgba(255, 255, 255, 0.055)";
   const PANEL_TINT = "rgba(250, 250, 250, 0.08)";
@@ -134,18 +135,14 @@
     .popup-host-behavior-backdrop:not(#_) {
       background-color: transparent !important;
     }
-    ytcp-settings-dialog .popup-host-behavior-backdrop:not(#_) {
-      backdrop-filter: blur(${PAGE_BLUR}) !important;
-      -webkit-backdrop-filter: blur(${PAGE_BLUR}) !important;
-      opacity: 1 !important;
-    }
-
-    /* Blur behind dialogs only, never behind menus or pickers (.inline) */
+    /* No page-wide dim or blur: each dialog blurs only what is behind itself */
     html:has(:is(ytcp-dialog:not(.yta-explore-dialog), ytcp-uploads-dialog) tp-yt-paper-dialog:not([aria-hidden="true"], .inline)) tp-yt-iron-overlay-backdrop.opened:not(#_) {
       background-color: transparent !important;
-      backdrop-filter: blur(${PAGE_BLUR}) !important;
-      -webkit-backdrop-filter: blur(${PAGE_BLUR}) !important;
-      opacity: 1 !important;
+    }
+
+    /* Rich popups (video ranking, help text): thinner than menus */
+    ytcp-paper-tooltip-placeholder:is([type="custom-content"], [type="explanatory"]) #tooltip:not(#_):not(#_):not(#_) {
+      background-color: ${POPUP_TINT} !important;
     }
   `;
 
