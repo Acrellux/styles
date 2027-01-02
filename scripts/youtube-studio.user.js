@@ -16,18 +16,19 @@
 
   // The live chat inside the control room is a www.youtube.com frame,
   // so YouTube Glass styles it. This script only handles Studio's own page.
-  const GLASS_TINT = "rgba(14, 16, 20, 0.5)";
-  const GLASS_BLUR = "40px";
-  const GLASS_SATURATE = 1.5;
+  const GLASS_TINT = "rgba(14, 16, 20, 0.3)";
+  const GLASS_BLUR = "18px";
+  const GLASS_SATURATE = 1.8;
+  const GLASS_LIFT = 1.35; // brightens what shows through
   const GLASS_RADIUS = "14px";
   const GLASS_SHADOW = "0 18px 40px rgba(0, 0, 0, 0.32)";
   // Sits behind the page, under each popup. A blur over a see-through window is
   // drawn on top of the sharp content instead of replacing it, unless there is
   // something solid at the bottom of the stack.
-  const BACKING_TINT = "rgb(22, 24, 31)";
+  const BACKING_TINT = "rgb(28, 31, 40)";
   const BAR_TINT = "rgba(14, 16, 20, 0.72)";
   // Popups sit on already-dark cards, so they need a much thinner tint.
-  const POPUP_TINT = "rgba(14, 16, 20, 0.38)";
+  const POPUP_TINT = "rgba(14, 16, 20, 0.28)";
   const FADE_TIME = "220ms";
   const PLATE = "rgba(255, 255, 255, 0.055)";
   const PANEL_TINT = "rgba(250, 250, 250, 0.08)";
@@ -51,13 +52,13 @@
   const glass = (tint) => `
     background-color: ${tint} !important;
     background-image: none !important;
-    backdrop-filter: blur(${GLASS_BLUR}) saturate(${GLASS_SATURATE}) !important;
-    -webkit-backdrop-filter: blur(${GLASS_BLUR}) saturate(${GLASS_SATURATE}) !important;`;
+    backdrop-filter: blur(${GLASS_BLUR}) saturate(${GLASS_SATURATE}) brightness(${GLASS_LIFT}) !important;
+    -webkit-backdrop-filter: blur(${GLASS_BLUR}) saturate(${GLASS_SATURATE}) brightness(${GLASS_LIFT}) !important;`;
 
   // Known surfaces are styled by CSS alone, so they are glass on their first
   // frame and stay that way. The script below only catches what is not listed.
   const PAGE =
-    ":is(body, ytcp-app, ytcp-header, ytcp-navigation-drawer, main.ytcpEntityPageMain, .main-container.ytcd-video-snapshot-upload, ytcp-filter-bar.yta-explore-filter-bar, yta-explore-table, .table.yta-explore-table, #row-container.yta-explore-table-row, .sticky-column-content)";
+    ":is(body, ytcp-app, ytcp-header, ytcp-navigation-drawer, main.ytcpEntityPageMain, .main-container.ytcd-video-snapshot-upload, ytcp-filter-bar.yta-explore-filter-bar, yta-explore-table, .table.yta-explore-table, #row-container.yta-explore-table-row, .sticky-column-content, #entity-snapshot, #entity-snapshot-content, #metrics-table)";
   const EXPLORE = ".yta-explore-dialog > tp-yt-paper-dialog";
   const CARD = ":is(.card.ytcd-card, .ytCardViewModelCardViewModelInner)";
   const BAR = `:is(.tabs-bar-header, #header.ytcp-video-section-content, yta-explore-table-header, [${SURFACE}="bar"])`;
@@ -235,6 +236,8 @@
       el.hasAttribute(SURFACE) ||
       el === document.body ||
       el === document.documentElement ||
+      // A hover colour must not become a permanent mark.
+      el.matches(":hover") ||
       el.closest(IGNORE)
     )
       return;
@@ -249,6 +252,17 @@
     root.querySelectorAll("*").forEach(fixBackground);
   }
 
+  // Studio often applies a component's colours after its elements are already
+  // in the page, with no mutation on them. Look again for anything unmarked.
+  let sweepTimer = 0;
+  function sweepLater() {
+    if (sweepTimer) return;
+    sweepTimer = setTimeout(() => {
+      sweepTimer = 0;
+      fixTree(document.body);
+    }, 600);
+  }
+
   function watchForTargets() {
     if (!document.body) {
       new MutationObserver((_, obs) => {
@@ -260,6 +274,10 @@
     }
 
     fixTree(document.body);
+    // Late stylesheets are the usual reason a block stays dark.
+    new MutationObserver(sweepLater).observe(document.head, { childList: true });
+    document.addEventListener("load", sweepLater, { capture: true, passive: true });
+    [1000, 2500, 5000].forEach((ms) => setTimeout(() => fixTree(document.body), ms));
 
     // Runs before the browser paints, so new surfaces never show up solid.
     new MutationObserver((mutations) => {
@@ -277,6 +295,7 @@
       roots.forEach(fixTree);
       syncScroll();
       syncBackings();
+      sweepLater();
     }).observe(document.body, {
       childList: true,
       subtree: true,
