@@ -25,7 +25,7 @@ and paste them one at a time into Tampermonkey's **Utilities → Import from URL
 |---|---|---|
 | SoundCloud | Glass panels, now-playing artwork glow that reacts to audio | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/soundcloud.user.js) |
 | YouTube | Glass menus and player controls, softened ambient mode | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/youtube.user.js) |
-| YouTube Studio | Glass cards, menus, dialogs and sticky table headers | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/youtube-studio.user.js) |
+| YouTube Studio | Glass cards, menus, dialogs and headers | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/youtube-studio.user.js) |
 | Google | Glass search bar, menus, and cards; hides the footer, location, AI promo, and feedback popup | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/google.user.js) |
 | GitHub | Glass cards, menus and sticky headers on repos, files, issues and profiles | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/github.user.js) |
 | Instagram | Glass cards, dialogs and bars on a see-through page | [Install](https://raw.githubusercontent.com/Acrellux/styles/main/scripts/instagram.user.js) |
